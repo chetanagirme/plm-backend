@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sign Up – PLM System</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+/* Same shared styles */
+body{min-height:100vh;margin:0;background:linear-gradient(125deg,#e0c3fc 0%,#8fd3f4 100%);
+display:flex;align-items:center;justify-content:center;font-family:'Segoe UI',Arial,sans-serif;}
+.card{background:#fff;border-radius:18px;box-shadow:0 6px 32px rgba(36,56,99,0.15);
+padding:44px 34px 32px;max-width:400px;width:100%;text-align:center;}
+.portal-logo{width:82px;height:82px;border-radius:50%;background:linear-gradient(120deg,#6366f1 60%,#60a5fa 100%);
+margin:0 auto 16px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 11px #c0caf7aa;}
+.portal-logo span{font-size:2.3rem;color:#fff;font-weight:bold;letter-spacing:2.5px;}
+.portal-title{font-size:1.5rem;color:#32344c;font-weight:bold;margin-bottom:6px;}
+.input-group{margin-bottom:19px;text-align:left;}
+.input-group label{font-size:0.97rem;color:#445069;margin-bottom:7px;display:block;}
+.input-group input,.input-group select{width:100%;padding:10px 14px;border-radius:6px;
+border:1.25px solid #d1d5db;font-size:15px;outline:none;transition:border 0.2s;}
+.input-group input:focus,.input-group select:focus{border-color:#6366f1;}
+.btn-main{width:100%;padding:12px;background:linear-gradient(88deg,#6366f1 60%,#60a5fa 100%);
+color:white;border:none;border-radius:6px;font-size:1.08rem;font-weight:500;
+cursor:pointer;transition:background 0.18s;margin-top:4px;}
+.btn-main:hover{background:linear-gradient(88deg,#6366f1 35%,#2563eb 100%);}
+.link{color:#6366f1;font-size:0.97rem;text-decoration:none;font-weight:500;}
+.link:hover{color:#2563eb;text-decoration:underline;}
+.error-message{color:red;margin-top:10px;}
+.success-message{color:green;margin-top:10px;}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="portal-logo"><span>PLM</span></div>
+  <div class="portal-title">Create Account</div>
+
+  <form id="signupForm" autocomplete="off">
+    <div class="input-group">
+      <label>Full Name</label>
+      <input id="fullName" type="text" placeholder="Enter your full name" required />
+    </div>
+    <div class="input-group">
+      <label>Username</label>
+      <input id="username" type="text" placeholder="Choose a username" required />
+    </div>
+    <div class="input-group">
+      <label>Password</label>
+      <input id="password" type="password" placeholder="Enter your password" required />
+    </div>
+    <div class="input-group">
+      <label>Confirm Password</label>
+      <input id="confirmPassword" type="password" placeholder="Re-enter your password" required />
+    </div>
+    <div class="input-group">
+      <label>Role</label>
+      <select id="role" required>
+        <option value="">Select Role</option>
+        <option value="engineer">Engineer</option>
+        <option value="manager">Manager</option>
+        <option value="dgm">DGM</option>
+      </select>
+    </div>
+    <button type="submit" class="btn-main" id="signupBtn">Sign Up</button>
+    <div id="message"></div>
+  </form>
+
+  <div class="signup-section">
+    Already have an account? <a href="index.html" class="link">Sign In</a>
+  </div>
+</div>
+
+<script>
+document.getElementById('signupForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const fullName=document.getElementById('fullName').value.trim();
+  const username=document.getElementById('username').value.trim();
+  const password=document.getElementById('password').value;
+  const confirmPassword=document.getElementById('confirmPassword').value;
+  const role=document.getElementById('role').value;
+  const msg=document.getElementById('message');
+  msg.textContent='';
+  if(password!==confirmPassword){
+    msg.textContent='Passwords do not match.'; msg.className='error-message';return;
+  }
+  const res=await fetch('/api/signup',{
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({fullName,username,password,role})
+  });
+  const data=await res.json();
+  if(res.ok){
+    msg.textContent='Signup successful! Redirecting to login...';
+    msg.className='success-message';
+    setTimeout(()=>location.href='index.html',1500);
+  } else {
+    msg.textContent=data.message||'Signup failed';
+    msg.className='error-message';
+  }
+});
+</script>
+</body>
+</html>

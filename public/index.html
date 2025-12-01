@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Sign In – PLM System</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+/* Shared styles for auth pages */
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: linear-gradient(125deg, #e0c3fc 0%, #8fd3f4 100%);
+  display: flex;align-items:center;justify-content:center;
+  font-family: 'Segoe UI', Arial, sans-serif;
+}
+.card {
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 6px 32px rgba(36,56,99,0.15);
+  padding: 44px 34px 32px;
+  max-width: 400px;
+  width: 100%;
+  text-align: center;
+}
+.portal-logo {
+  width: 82px;height: 82px;border-radius: 50%;
+  background: linear-gradient(120deg, #6366f1 60%, #60a5fa 100%);
+  margin: 0 auto 16px;display:flex;align-items:center;justify-content:center;
+  box-shadow: 0 2px 11px #c0caf7aa;
+}
+.portal-logo span {font-size: 2.3rem;color: white;font-weight: bold;letter-spacing: 2.5px;}
+.portal-title {font-size: 1.5rem;color: #32344c;font-weight: bold;margin-bottom: 6px;}
+.portal-desc {color: #6b7280;font-size: 1.04rem;margin-bottom: 30px;}
+.input-group {margin-bottom: 19px;text-align: left;}
+.input-group label {font-size: 0.97rem;color: #445069;margin-bottom: 7px;display: block;}
+.input-group input {
+  width: 100%;padding: 10px 14px;border-radius: 6px;
+  border: 1.25px solid #d1d5db;font-size: 15px;
+  outline: none;box-sizing: border-box;transition: border 0.2s;
+}
+.input-group input:focus {border-color: #6366f1;}
+.btn-main {
+  width: 100%;padding: 12px;
+  background: linear-gradient(88deg, #6366f1 60%, #60a5fa 100%);
+  color: white;border: none;border-radius: 6px;
+  font-size: 1.08rem;font-weight: 500;cursor: pointer;
+  transition: background 0.18s;margin-top: 4px;
+}
+.btn-main:hover:not(:disabled) { background: linear-gradient(88deg, #6366f1 35%, #2563eb 100%); }
+.error-message {color: red;margin-top: 10px;}
+.success-message {color: green;margin-top: 10px;}
+.signup-section {margin-top: 22px;color: #7b7a8e;font-size: 0.98rem;}
+.signup-section .link {color:#6366f1;font-weight:600;text-decoration:none;}
+.signup-section .link:hover {color:#2563eb;text-decoration:underline;}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="portal-logo"><span>PLM</span></div>
+  <div class="portal-title">PLM System Portal</div>
+  <div class="portal-desc">Sign in to manage parts, uploads, and approvals.</div>
+
+  <form id="loginForm" autocomplete="off">
+    <div class="input-group">
+      <label for="username">Username</label>
+      <input id="username" type="text" placeholder="Enter your username" required />
+    </div>
+    <div class="input-group">
+      <label for="password">Password</label>
+      <input id="password" type="password" placeholder="Enter your password" required />
+    </div>
+    <button type="submit" class="btn-main" id="loginBtn">Sign In</button>
+    <div id="message"></div>
+  </form>
+
+  <div class="signup-section">
+    Don’t have an account? <a href="signup.html" class="link">Sign Up</a>
+  </div>
+</div>
+
+<script>
+document.getElementById('loginForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const msg=document.getElementById('message'); msg.textContent='';
+  const username=document.getElementById('username').value.trim();
+  const password=document.getElementById('password').value;
+  const res=await fetch('/api/login',{
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({username,password})
+  });
+  const data=await res.json();
+  if(res.ok){
+    msg.textContent='Login successful! Redirecting...'; msg.className='success-message';
+    localStorage.setItem('token',data.token);
+    localStorage.setItem('username',data.username);
+    localStorage.setItem('role',data.role);
+    setTimeout(()=>{
+      if(data.role==='engineer') location.href='engineer_dashboard.html';
+      else if(data.role==='manager') location.href='manager_dashboard.html';
+      else if(data.role==='dgm') location.href='dgm_dashboard.html';
+    },1000);
+  } else {
+    msg.textContent=data.message||'Login failed'; msg.className='error-message';
+  }
+});
+</script>
+</body>
+</html>

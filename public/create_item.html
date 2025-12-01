@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Create New Item – PLM System</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+body {
+  min-height:100vh;
+  margin:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#f5f8fc;
+  font-family:'Segoe UI',sans-serif;
+}
+.form-container {
+  background:#fff;
+  border-radius:10px;
+  box-shadow:0 6px 18px rgba(0,0,0,0.1);
+  padding:30px;
+  max-width:500px;
+  width:100%;
+}
+h2 {
+  margin-top:0;
+  color:#2563EB;
+  text-align:center;
+}
+label {
+  display:block;
+  margin-top:10px;
+  font-weight:600;
+}
+input,textarea {
+  width:100%;
+  padding:10px;
+  margin-top:5px;
+  border:1px solid #cbd5e1;
+  border-radius:6px;
+  font-size:0.95rem;
+}
+textarea { resize:vertical; min-height:60px; }
+input[type="file"] {
+  border:none;
+  padding:4px 0;
+}
+.btn {
+  margin-top:20px;
+  padding:10px;
+  width:100%;
+  background:#2563EB;
+  color:white;
+  border:none;
+  border-radius:6px;
+  font-weight:600;
+  font-size:1rem;
+  cursor:pointer;
+  transition:background 0.3s;
+}
+.btn:hover {
+  background:#1e4fc0;
+}
+#message {
+  text-align:center;
+  margin-top:15px;
+  font-weight:600;
+}
+.success { color:green; }
+.error { color:red; }
+</style>
+</head>
+<body>
+<div class="form-container">
+  <h2>Create New Item</h2>
+  <form id="createForm" enctype="multipart/form-data">
+    <label>Part Number *</label>
+    <input type="text" id="partNumber" required placeholder="Enter Part Number">
+
+    <label>Item Code *</label>
+    <input type="text" id="itemCode" required placeholder="Enter Item Code">
+
+    <label>Description *</label>
+    <textarea id="description" required placeholder="Enter item description"></textarea>
+
+    <label>Revision Notes</label>
+    <textarea id="revisionNotes" placeholder="Optional notes for this revision"></textarea>
+
+    <label>Design File</label>
+    <input type="file" id="designFile" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg">
+
+    <button class="btn" type="submit">Create</button>
+  </form>
+  <p id="message"></p>
+</div>
+
+<script>
+const token = localStorage.getItem('token');
+if (!token) location.href = 'index.html';
+
+document.getElementById('createForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  
+  const msgEl = document.getElementById('message');
+  msgEl.textContent = '';
+  msgEl.className = '';
+
+  const fd = new FormData();
+  fd.append('partNumber', document.getElementById('partNumber').value.trim());
+  fd.append('itemCode', document.getElementById('itemCode').value.trim());
+  fd.append('description', document.getElementById('description').value.trim());
+  fd.append('revisionNotes', document.getElementById('revisionNotes').value.trim());
+
+  if (document.getElementById('designFile').files[0]) {
+    fd.append('designFile', document.getElementById('designFile').files[0]);
+  }
+
+  try {
+    const res = await fetch('/api/items', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + token },
+      body: fd
+    });
+
+    const data = await res.json();
+
+    if (res.ok) {
+      msgEl.textContent = data.message || 'Item created successfully';
+      msgEl.className = 'success';
+      setTimeout(() => {
+        const role = localStorage.getItem('role');
+        if (role === 'manager') location.href = 'manager_dashboard.html';
+        else if (role === 'dgm') location.href = 'dgm_dashboard.html';
+        else location.href = 'engineer_dashboard.html';
+      }, 1200);
+    } else {
+      msgEl.textContent = data.message || 'Error creating item';
+      msgEl.className = 'error';
+    }
+  } catch (err) {
+    msgEl.textContent = 'Network error: ' + err.message;
+    msgEl.className = 'error';
+  }
+});
+</script>
+</body>
+</html>

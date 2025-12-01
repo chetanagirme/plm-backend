@@ -1,0 +1,39 @@
+<!-- Edit Item Modal -->
+<div id="editModal" class="modal" style="display:none;">
+  <div class="modal-content" style="max-width:550px;width:95%;max-height:90vh;overflow-y:auto;">
+    <span class="modal-close" onclick="closeModal()">&times;</span>
+    <h3>Edit Item</h3>
+
+    <form id="editForm" class="modal-form">
+      <label for="editPartNumber">Part No:</label>
+      <input id="editPartNumber" class="modal-input" required />
+
+      <label for="editItemCode">Item Code:</label>
+      <input id="editItemCode" class="modal-input" required />
+
+      <label for="editDescription">Description:</label>
+      <textarea id="editDescription" class="modal-input" required></textarea>
+
+      <label for="editRevisionNotes">Revision Notes:</label>
+      <textarea id="editRevisionNotes" class="modal-input"></textarea>
+
+      <!-- Current file info gets injected via JS -->
+      <div id="currentFileInfo" style="margin:6px 0;font-size:0.9rem;color:#555;"></div>
+
+      <!-- Replace design file -->
+      <label for="editDesignFile">Replace Design File:</label>
+      <input type="file" id="editDesignFile" class="modal-input"
+             accept=".pdf,.doc,.docx,.png,.jpg,.jpeg">
+
+      <!-- Delete design file -->
+      <label style="margin-top:6px;">
+      <input type="checkbox" id="deleteDesignFile"> Remove current file
+      </label>
+
+
+
+      <button type="submit" class="btn create">Save</button>
+      <button type="button" class="btn" onclick="closeModal()">Cancel</button>
+    </form>
+  </div>
+</div>
